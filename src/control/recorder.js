@@ -3,10 +3,11 @@
 //
 // Every browser/media API is injected so the flow can be unit-tested.
 import { AUDIO_BOTH, saveAudioMode } from "./settings.js";
+import { isBusy } from "./phases.js";
 import { buildFilename } from "./format.js";
 
 const TIMESLICE_MS = 1000;
-const VIDEO_BPS = 8_000_000; // high bitrate; screen content compresses well below this
+const VIDEO_BPS = 5_000_000; // high for screen content; ~2 GB/h worst case, held in memory
 const AUDIO_BPS = 192_000;
 const MIME_TYPES = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
 const RED = "#E5484D";
@@ -15,6 +16,8 @@ const MIC_ERROR = {
   title: "Microphone unavailable",
   detail: "Check Firefox permissions, then press Start.",
 };
+const saveError = (detail) => ({ title: "Couldn’t save recording", detail });
+const isUnsupported = (e) => e?.name === "TypeError" || e?.name === "NotSupportedError";
 
 export function createRecorder(deps) {
   const {
@@ -42,17 +45,12 @@ export function createRecorder(deps) {
     onChange({ ...state });
   };
 
-  const badge = async (text) => {
-    try {
-      await browser.action.setBadgeText({ text });
-      if (text) {
-        await browser.action.setBadgeBackgroundColor({ color: RED });
-        await browser.action.setBadgeTextColor?.({ color: "#FFFFFF" });
-      }
-    } catch {
-      // The badge is decoration; never let it break a recording.
-    }
-  };
+  // Badge colours never change: set them once. The badge is decoration, so
+  // its calls are never awaited and never allowed to break a recording.
+  const quiet = (p) => Promise.resolve(p).catch(() => {});
+  quiet(browser.action.setBadgeBackgroundColor({ color: RED }));
+  quiet(browser.action.setBadgeTextColor?.({ color: "#FFFFFF" }));
+  const badge = (text) => quiet(browser.action.setBadgeText({ text }));
 
   const stopTracks = (...streams) => {
     for (const s of streams) s?.getTracks().forEach((t) => t.stop());
@@ -66,7 +64,7 @@ export function createRecorder(deps) {
   }
 
   function start() {
-    if (["starting", "recording", "saving"].includes(state.phase)) return Promise.resolve();
+    if (isBusy(state.phase)) return Promise.resolve();
     const wantSystem = state.audioMode === AUDIO_BOTH;
     // Must run synchronously inside the click handler: it needs the user gesture.
     let display;
@@ -83,18 +81,13 @@ export function createRecorder(deps) {
   async function begin(displayPromise, wantSystem) {
     let display;
     try {
-      display = await displayPromise;
-    } catch (e) {
-      if (wantSystem && (e.name === "TypeError" || e.name === "NotSupportedError")) {
+      display = await displayPromise.catch((e) => {
         // Display audio isn't supported here: try once more, video only.
-        try {
-          display = await mediaDevices.getDisplayMedia(displayConstraints(false));
-        } catch (e2) {
-          return startFailed(e2);
-        }
-      } else {
-        return startFailed(e);
-      }
+        if (wantSystem && isUnsupported(e)) return mediaDevices.getDisplayMedia(displayConstraints(false));
+        throw e;
+      });
+    } catch (e) {
+      return startFailed(e);
     }
 
     let mic;
@@ -141,7 +134,11 @@ export function createRecorder(deps) {
     session = s;
     s.startedAt = now();
     s.filename = buildFilename(new Date(s.startedAt));
-    s.timer = setInterval(() => set({ elapsedMs: now() - s.startedAt }), 500);
+    s.timer = setInterval(() => {
+      const elapsedMs = now() - s.startedAt;
+      // Re-render only when the displayed second changes.
+      if (Math.floor(elapsedMs / 1000) !== Math.floor(state.elapsedMs / 1000)) set({ elapsedMs });
+    }, 500);
     set({
       phase: "recording",
       audioNote: systemAudio ? "both" : wantSystem ? "fallback" : "mic",
@@ -172,7 +169,6 @@ export function createRecorder(deps) {
     const s = session;
     if (!s || state.phase !== "recording") return s?.done ?? Promise.resolve();
     set({ phase: "saving" });
-    clearInterval(s.timer);
     try {
       if (s.recorder.state !== "inactive") s.recorder.stop();
       else finish(s);
@@ -183,7 +179,6 @@ export function createRecorder(deps) {
   }
 
   function release(s) {
-    if (s.display.getVideoTracks()[0]) s.display.getVideoTracks()[0].onended = null;
     stopTracks(s.display, s.mic, s.recorded);
     s.ctx?.close().catch(() => {});
   }
@@ -203,19 +198,23 @@ export function createRecorder(deps) {
     const duration = now() - s.startedAt;
     release(s);
     session = null;
-    await badge("");
+    badge("");
 
     if (!s.chunks.length) return set({ phase: "empty", elapsedMs: 0 });
-    const raw = new Blob(s.chunks, { type: s.recorder.mimeType || "video/webm" });
+    const blob = await seekableBlob(s.chunks, s.recorder.mimeType || "video/webm", duration);
     s.chunks = [];
-    let blob = raw;
-    try {
-      blob = await fixDuration(raw, duration);
-    } catch {
-      // Unfixable metadata: still save the recording rather than lose it.
-    }
     pending = { blob, filename: s.filename };
     await save();
+  }
+
+  // Kept in its own function so the unfixed Blob isn't held while saving.
+  async function seekableBlob(chunks, type, duration) {
+    const raw = new Blob(chunks, { type });
+    try {
+      return await fixDuration(raw, duration);
+    } catch {
+      return raw; // unfixable metadata: still save the recording rather than lose it
+    }
   }
 
   async function save() {
@@ -228,7 +227,7 @@ export function createRecorder(deps) {
       id = await browser.downloads.download({ url, filename: item.filename, saveAs: false });
     } catch (e) {
       revokeObjectURL(url);
-      return set({ phase: "savefail", error: { title: "Couldn’t save recording", detail: e?.message || String(e) } });
+      return set({ phase: "savefail", error: saveError(e?.message || String(e)) });
     }
     inflight.set(id, { url, item });
     downloadId = id;
@@ -247,7 +246,7 @@ export function createRecorder(deps) {
     } else if (state.phase === "saved") {
       set({
         phase: "savefail",
-        error: { title: "Couldn’t save recording", detail: delta.error?.current || "Download interrupted" },
+        error: saveError(delta.error?.current || "Download interrupted"),
       });
     }
   }
@@ -263,7 +262,7 @@ export function createRecorder(deps) {
       if (downloadId != null) await browser.downloads.show(downloadId);
     },
     async setAudioMode(mode) {
-      if (["starting", "recording", "saving"].includes(state.phase)) return;
+      if (isBusy(state.phase)) return;
       set({ audioMode: mode });
       await saveAudioMode(browser.storage.local, mode);
     },

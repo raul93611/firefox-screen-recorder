@@ -1,6 +1,6 @@
 // Control window entry point: builds the recorder with the real browser APIs
 // and wires it to the page.
-import { loadAudioMode } from "./settings.js";
+import { loadAudioMode, AUDIO_MIC, AUDIO_BOTH } from "./settings.js";
 import { viewModel, applyView } from "./view.js";
 import { createRecorder } from "./recorder.js";
 import { guardUnload } from "./unload.js";
@@ -40,8 +40,8 @@ const rec = createRecorder({
 
 // start() must call getDisplayMedia synchronously, inside this click handler.
 els.primary.addEventListener("click", () => (rec.isRecording() ? rec.stop() : rec.start()));
-els.mic.addEventListener("click", () => rec.setAudioMode("mic"));
-els.both.addEventListener("click", () => rec.setAudioMode("mic+system"));
+els.mic.addEventListener("click", () => rec.setAudioMode(AUDIO_MIC));
+els.both.addEventListener("click", () => rec.setAudioMode(AUDIO_BOTH));
 els.folder.addEventListener("click", () => rec.showInFolder());
 els.retry.addEventListener("click", () => rec.retrySave());
 

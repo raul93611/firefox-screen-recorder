@@ -3,14 +3,13 @@
 // to unit-test without a DOM.
 import { AUDIO_BOTH } from "./settings.js";
 import { formatElapsed } from "./format.js";
+import { isBusy } from "./phases.js";
 
 const AUDIO_NOTES = {
   mic: "mic only",
   both: "mic + system",
   fallback: "mic only — system audio unavailable",
 };
-
-const BUSY = ["starting", "recording", "saving"];
 
 export function viewModel(state) {
   const both = state.audioMode === AUDIO_BOTH;
@@ -25,7 +24,7 @@ export function viewModel(state) {
     primaryMode: "start",
     primaryLabel: "Start",
     primaryDisabled: state.phase === "starting" || state.phase === "saving",
-    audioDisabled: BUSY.includes(state.phase),
+    audioDisabled: isBusy(state.phase),
     micPressed: !both,
     bothPressed: both,
   };
