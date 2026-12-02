@@ -3,3 +3,4 @@ web-ext-artifacts/
 node_modules/
 .env
 Reel-project.zip
+.web-ext-profile/

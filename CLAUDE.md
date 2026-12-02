@@ -75,7 +75,9 @@ tests/                       node:test; fakes.js (browser APIs), media-fakes.js 
 
 - Screen capture only works from a visible extension page, so the control window must stay open
   (minimized) while recording.
-- Firefox is a **snap** install. Use `npm run start:snap` (`--firefox=/snap/bin/firefox`). On Wayland
+- Firefox is a **snap** install. Use `npm run start:snap`: it needs `--firefox=/snap/bin/firefox` and a
+  profile inside the project (`.web-ext-profile/`, gitignored, absolute path) — snap Firefox can't see
+  web-ext's temp profile in `/tmp` ("Profile Missing"), and a relative path is taken as a profile *name*. On Wayland
   the share picker goes through the xdg portal.
 - System audio capture on Linux depends on the picker or PipeWire and is often unavailable.
 - Signing: AMO keys in `.env` (`WEB_EXT_API_KEY`, `WEB_EXT_API_SECRET`), documented in `.env.example`.
