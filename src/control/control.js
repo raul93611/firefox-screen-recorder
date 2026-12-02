@@ -3,6 +3,7 @@
 import { loadAudioMode } from "./settings.js";
 import { viewModel, applyView } from "./view.js";
 import { createRecorder } from "./recorder.js";
+import { guardUnload } from "./unload.js";
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -45,3 +46,5 @@ els.folder.addEventListener("click", () => rec.showInFolder());
 els.retry.addEventListener("click", () => rec.retrySave());
 
 render(rec.getState());
+
+window.addEventListener("beforeunload", (e) => guardUnload(e, rec.isRecording()));
