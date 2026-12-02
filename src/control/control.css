@@ -1,0 +1,215 @@
+/* Reel control window. Minimalism / Swiss: charcoal + one red, type does the work. */
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 500 800;
+  font-display: swap;
+  src: url("../fonts/manrope-latin.woff2") format("woff2");
+}
+
+:root {
+  --red: #E5484D;
+  --red-hover: #D93D42;
+  --bg: #FFFFFF;
+  --ink: #1F2328;
+  --muted: #5C636D;
+  --line: #E4E6E9;
+  --track: #EEF0F2;
+  --seg: #FFFFFF;
+  --btn: #1F2328;
+  --btn-hover: #353B43;
+  --btn-ink: #FFFFFF;
+  --seg-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+  --ease: 160ms ease;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1F2328;
+    --ink: #F4F5F6;
+    --muted: #A9B0BA;
+    --line: #363C44;
+    --track: #15181C;
+    --seg: #383F48;
+    --btn: #F4F5F6;
+    --btn-hover: #D9DCE0;
+    --btn-ink: #1F2328;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Manrope, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button { font-family: inherit; }
+button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+
+.app {
+  min-height: 100%;
+  min-width: 300px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.wordmark {
+  margin: 0;
+  font-size: 22px;
+  line-height: 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* ---- Status ---------------------------------------------------------- */
+
+.status {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 2px;
+  border-top: 1px solid var(--line);
+}
+
+.status-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  transition: font-size var(--ease);
+}
+
+/* Big type for the two resting states: Ready and Recording. */
+[data-phase="ready"] .status-title,
+[data-phase="starting"] .status-title,
+[data-phase="recording"] .status-title {
+  gap: 10px;
+  font-size: 28px;
+  line-height: 34px;
+  letter-spacing: -0.02em;
+}
+
+.rec-dot, .warn { display: none; flex-shrink: 0; }
+.rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); }
+.warn { color: var(--red); }
+[data-phase="recording"] .rec-dot { display: block; animation: pulse 2s ease-in-out infinite; }
+[data-phase="error"] .warn,
+[data-phase="savefail"] .warn { display: block; }
+
+@keyframes pulse { 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { [data-phase="recording"] .rec-dot { animation: none; } }
+
+.timer { font-variant-numeric: tabular-nums; font-weight: 500; }
+
+.detail {
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--muted);
+  word-break: break-all;
+}
+.app[data-emphasis="true"] .detail { color: var(--ink); font-weight: 600; }
+[data-phase="error"] .detail,
+[data-phase="savefail"] .detail { word-break: normal; }
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 13px;
+  line-height: 24px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: text-decoration-thickness var(--ease);
+}
+.link:hover { text-decoration-thickness: 2px; }
+
+.retry {
+  margin-top: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--ease), color var(--ease);
+}
+.retry:hover { background: var(--ink); color: var(--bg); }
+
+/* ---- Audio toggle ---------------------------------------------------- */
+
+.segmented {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 4px;
+  height: 44px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--track);
+  flex-shrink: 0;
+}
+
+.segmented button {
+  border: 0;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background var(--ease), color var(--ease), box-shadow var(--ease);
+}
+.segmented button:hover:not(:disabled) { color: var(--ink); }
+.segmented button[aria-pressed="true"] { background: var(--seg); color: var(--ink); box-shadow: var(--seg-shadow); }
+.segmented button:disabled { cursor: default; color: var(--muted); box-shadow: none; }
+
+/* ---- Start / Stop ---------------------------------------------------- */
+
+.primary {
+  flex-shrink: 0;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--btn);
+  color: var(--btn-ink);
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--ease), color var(--ease), opacity var(--ease);
+}
+.primary:hover:not(:disabled) { background: var(--btn-hover); }
+.primary:disabled { opacity: 0.55; cursor: default; }
+
+.glyph { width: 16px; height: 16px; border-radius: 50%; background: var(--red); transition: border-radius var(--ease); }
+
+.primary[data-mode="stop"] { background: var(--red); color: #FFFFFF; }
+.primary[data-mode="stop"]:hover:not(:disabled) { background: var(--red-hover); }
+.primary[data-mode="stop"] .glyph { width: 14px; height: 14px; border-radius: 2px; background: #FFFFFF; }

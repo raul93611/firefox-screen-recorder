@@ -51,3 +51,22 @@ export function fakeAction() {
     async setBadgeTextColor({ color }) { state.fg = color; },
   };
 }
+
+// A plain object standing in for a DOM element: enough for applyView().
+export function fakeEl() {
+  const attrs = {};
+  return {
+    textContent: "",
+    hidden: false,
+    disabled: false,
+    dataset: {},
+    attrs,
+    setAttribute(k, v) { attrs[k] = String(v); },
+    getAttribute(k) { return attrs[k] ?? null; },
+  };
+}
+
+export function fakeEls() {
+  const names = ["root", "titleText", "timer", "detail", "folder", "retry", "mic", "both", "primary", "primaryLabel"];
+  return Object.fromEntries(names.map((n) => [n, fakeEl()]));
+}
