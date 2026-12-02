@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Reel – Screen Recorder",
+  "short_name": "Reel",
+  "version": "1.0.0",
+  "description": "Record your screen or a window with your microphone. Saves a seekable WebM to Downloads.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "reel@raul",
+      "strict_min_version": "128.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  },
+  "permissions": ["downloads", "storage"],
+  "background": {
+    "scripts": ["background/background.js"],
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Reel – Screen Recorder",
+    "default_icon": "icons/reel-dark.svg",
+    "theme_icons": [
+      { "light": "icons/reel-light.svg", "dark": "icons/reel-dark.svg", "size": 16 },
+      { "light": "icons/reel-light.svg", "dark": "icons/reel-dark.svg", "size": 32 }
+    ]
+  },
+  "icons": {
+    "48": "icons/reel.svg",
+    "96": "icons/reel.svg"
+  }
+}
