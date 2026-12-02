@@ -4,3 +4,5 @@ node_modules/
 .env
 Reel-project.zip
 .web-ext-profile/
+# web-ext sign upload cache (per machine)
+.amo-upload-uuid
