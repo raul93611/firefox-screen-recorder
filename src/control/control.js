@@ -1,6 +1,8 @@
-// Control window entry point: wires the page to the view.
-import { loadAudioMode, saveAudioMode } from "./settings.js";
+// Control window entry point: builds the recorder with the real browser APIs
+// and wires it to the page.
+import { loadAudioMode } from "./settings.js";
 import { viewModel, applyView } from "./view.js";
+import { createRecorder } from "./recorder.js";
 
 const $ = (id) => document.getElementById(id);
 const els = {
@@ -16,15 +18,30 @@ const els = {
   primaryLabel: $("primary-label"),
 };
 
-const state = { phase: "ready", audioMode: await loadAudioMode(browser.storage.local) };
-const render = () => applyView(viewModel(state), els);
+const render = (state) => applyView(viewModel(state), els);
 
-function chooseAudio(mode) {
-  state.audioMode = mode;
-  render();
-  saveAudioMode(browser.storage.local, mode);
-}
-els.mic.addEventListener("click", () => chooseAudio("mic"));
-els.both.addEventListener("click", () => chooseAudio("mic+system"));
+const rec = createRecorder({
+  mediaDevices: navigator.mediaDevices,
+  MediaRecorder,
+  AudioContext,
+  MediaStream,
+  browser,
+  windowId: browser.windows.getCurrent().then((w) => w.id),
+  fixDuration: (blob, ms) => window.ysFixWebmDuration(blob, ms, { logger: false }),
+  now: () => Date.now(),
+  setInterval: (fn, ms) => window.setInterval(fn, ms),
+  clearInterval: (id) => window.clearInterval(id),
+  createObjectURL: (blob) => URL.createObjectURL(blob),
+  revokeObjectURL: (url) => URL.revokeObjectURL(url),
+  audioMode: await loadAudioMode(browser.storage.local),
+  onChange: render,
+});
 
-render();
+// start() must call getDisplayMedia synchronously, inside this click handler.
+els.primary.addEventListener("click", () => (rec.isRecording() ? rec.stop() : rec.start()));
+els.mic.addEventListener("click", () => rec.setAudioMode("mic"));
+els.both.addEventListener("click", () => rec.setAudioMode("mic+system"));
+els.folder.addEventListener("click", () => rec.showInFolder());
+els.retry.addEventListener("click", () => rec.retrySave());
+
+render(rec.getState());
