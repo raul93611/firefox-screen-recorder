@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Reel – Screen Recorder",
   "short_name": "Reel",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Record your screen or a window with your microphone. Saves a seekable WebM to Downloads.",
   "browser_specific_settings": {
     "gecko": {
