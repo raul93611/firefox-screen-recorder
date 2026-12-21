@@ -71,6 +71,10 @@ tests/                       node:test; fakes.js (browser APIs), media-fakes.js 
 - F5 REC badge + elapsed timer — built
 - F6 `beforeunload` warning while recording — built
 
+## Known Bugs
+
+- Saved/Save-failed state shows a vertical scrollbar — planned (`bugs/saved-state-scrollbar.md`)
+
 ## Constraints & notes
 
 - Screen capture only works from a visible extension page, so the control window must stay open
