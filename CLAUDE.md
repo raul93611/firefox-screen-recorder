@@ -85,5 +85,5 @@ tests/                       node:test; fakes.js (browser APIs), media-fakes.js 
 - Signing: AMO keys in `.env` (`WEB_EXT_API_KEY`, `WEB_EXT_API_SECRET`), documented in `.env.example`.
   `npm run sign` sources `.env` itself. Never commit `.env`.
 - `reference/screen-recorder-0.2.3/` is the original add-on: third-party, gitignored, reference only.
-- Before a public AMO release: check for a name clash ("Reel – Screen Recorder"), write the listing
-  and privacy text.
+- Public AMO listing: name checked free. `amo-metadata.json` holds the listing text, `npm run sign:listed`
+  submits. MIT `LICENSE`. 1.0.0–1.0.1 signed unlisted; versions are unique across channels.

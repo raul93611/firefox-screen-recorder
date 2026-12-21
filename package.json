@@ -1,8 +1,8 @@
 {
   "name": "reel-screen-recorder",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
-  "description": "Reel – a Firefox screen recorder extension. Dev scripts only; the extension has no build step.",
+  "description": "Reel \u2013 a Firefox screen recorder extension. Dev scripts only; the extension has no build step.",
   "type": "module",
   "scripts": {
     "test": "node --test \"tests/*.test.js\"",
@@ -10,6 +10,7 @@
     "start:snap": "npx web-ext run --firefox=/snap/bin/firefox --firefox-profile=\"$PWD/.web-ext-profile\" --profile-create-if-missing --keep-profile-changes",
     "lint": "npx web-ext lint",
     "build": "npx web-ext build --overwrite-dest",
-    "sign": "set -a && . ./.env && set +a && npx web-ext sign --channel=unlisted"
+    "sign": "set -a && . ./.env && set +a && npx web-ext sign --channel=unlisted",
+    "sign:listed": "set -a && . ./.env && set +a && npx web-ext sign --channel=listed --amo-metadata=amo-metadata.json"
   }
 }

@@ -55,8 +55,23 @@ There is no URL to check. After installing: click the toolbar button → the con
 opens showing **Ready**; record a few seconds → a `screen-recording-….webm` appears in
 Downloads and seeks in mpv/VLC.
 
-## Public AMO listing (later)
+## Public AMO listing
 
-Check for a name clash with "Reel – Screen Recorder", then write the listing description,
-screenshots and a privacy statement ("Reel collects nothing and makes no network requests").
-Submit with `npx web-ext sign --channel=listed`.
+The name "Reel – Screen Recorder" is free on AMO. The listing text is in `amo-metadata.json`:
+summary, description, category, homepage, support URL and MIT license. The homepage and support
+links point at the GitHub repo, so the repo must be **public** before submitting.
+
+```sh
+npm test && npm run lint
+npm run sign:listed   # submits a listed version with amo-metadata.json; waits for review
+```
+
+Every version number is used once across both channels: bump `version` in `src/manifest.json`
+(and `package.json`) before each submission. 1.0.0–1.0.1 were unlisted; 1.0.2 is the first listed.
+
+Then, in the AMO Developer Hub (not settable from web-ext):
+- **Privacy policy:** "Reel collects no data and makes no network requests. Recordings are only
+  saved to your Downloads folder."
+- **Screenshots:** Ready, Recording and Saved, light and dark.
+
+Listed versions go through Mozilla review; installed copies update themselves after approval.
