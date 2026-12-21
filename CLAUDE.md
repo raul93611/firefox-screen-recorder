@@ -4,7 +4,8 @@ A small Firefox extension (MV3) that records the screen or a window with microph
 auto-saves a seekable WebM to Downloads. It replaces the third-party "Screen Recorder" v0.2.3,
 whose control window stops minimizing after the first recording. Production steps: **DEPLOYMENT.md**.
 
-**Status:** v1 built on `build/initial` (F1–F6). Not yet tried by hand in Firefox, not yet signed.
+**Status:** F1–F6 built and tested by hand. 1.0.1 signed unlisted (installed locally); 1.0.2 submitted
+as a public AMO listing, awaiting review (add-on slug `3e1be395f69e42478c1f`).
 
 ## Stack (overrides the global Next.js default)
 
@@ -61,7 +62,7 @@ tests/                       node:test; fakes.js (browser APIs), media-fakes.js 
   Saved keeps "Show in folder" on the title row and the filename on one ellipsised line (full name
   in `title`) so the tallest phases fit without a scrollbar. Never `overflow: hidden` on html/body.
 - Status copy from the design: fallback note is "mic only — system audio unavailable" (bold).
-- Gecko id is `reel@raul` — **confirm before the first signing** (permanent on AMO).
+- Gecko id is `reel@raul`: permanent, tied to the AMO account. Never change it.
 - `web-ext lint`: 0 errors, 2 expected warnings (`data_collection_permissions` predates min 128).
 
 ## Features
@@ -85,5 +86,8 @@ tests/                       node:test; fakes.js (browser APIs), media-fakes.js 
 - Signing: AMO keys in `.env` (`WEB_EXT_API_KEY`, `WEB_EXT_API_SECRET`), documented in `.env.example`.
   `npm run sign` sources `.env` itself. Never commit `.env`.
 - `reference/screen-recorder-0.2.3/` is the original add-on: third-party, gitignored, reference only.
-- Public AMO listing: name checked free. `amo-metadata.json` holds the listing text, `npm run sign:listed`
-  submits. MIT `LICENSE`. 1.0.0–1.0.1 signed unlisted; versions are unique across channels.
+- Public AMO listing: `amo-metadata.json` holds the listing text, `npm run sign:listed` submits. MIT
+  `LICENSE`. Versions are unique across channels: bump before every upload. Translated URL fields
+  (`homepage`, `support_url`) are plain `{"en-US": "…"}`, not wrapped in `url`. web-ext stops waiting
+  for review after ~15 min ("Approval: timeout exceeded"): the upload still stands, don't resubmit.
+  Icon, screenshots and Website URL are edited in the Developer Hub, not from web-ext.
