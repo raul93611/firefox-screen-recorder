@@ -1,12 +1,20 @@
 {
-  "categories": ["photos-music-videos"],
+  "categories": [
+    "photos-music-videos"
+  ],
   "summary": {
     "en-US": "Record your screen or a window with your microphone. One click to start, the window gets out of the way, and a seekable WebM lands in Downloads."
   },
   "description": {
     "en-US": "Reel is a small, no-fuss screen recorder.\n\n• Record a whole screen or a single window\n• Microphone audio, optionally mixed with system audio where your system allows it\n• The control window minimizes itself when recording starts, every time\n• A REC badge and timer show that recording is on\n• Stop, and a seekable WebM is saved straight to your Downloads folder\n\nPrivacy: Reel collects no data and makes no network requests. Recordings never leave your computer; they are only written to your Downloads folder.\n\nThe source code is on GitHub under the MIT license."
   },
-  "homepage": { "url": { "en-US": "https://github.com/raul93611/firefox-screen-recorder" } },
-  "support_url": { "url": { "en-US": "https://github.com/raul93611/firefox-screen-recorder/issues" } },
-  "version": { "license": "MIT" }
+  "homepage": {
+    "en-US": "https://github.com/raul93611/firefox-screen-recorder"
+  },
+  "support_url": {
+    "en-US": "https://github.com/raul93611/firefox-screen-recorder/issues"
+  },
+  "version": {
+    "license": "MIT"
+  }
 }
