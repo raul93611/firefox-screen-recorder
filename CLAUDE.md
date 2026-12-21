@@ -57,7 +57,9 @@ tests/                       node:test; fakes.js (browser APIs), media-fakes.js 
   `download()` resolves; an interrupted download flips to savefail with Retry. The Blob is kept until
   the download completes or a new recording starts.
 - UI follows the Claude Design bundle (Ready/Recording/Saved/Error/Fallback/Save-failed, light+dark):
-  360×300 content; the window is created at 380×380 outer to fit the popup chrome.
+  360×300 content; the window is created at 380×420 outer (popup chrome is >80px on snap/GNOME).
+  Saved keeps "Show in folder" on the title row and the filename on one ellipsised line (full name
+  in `title`) so the tallest phases fit without a scrollbar. Never `overflow: hidden` on html/body.
 - Status copy from the design: fallback note is "mic only — system audio unavailable" (bold).
 - Gecko id is `reel@raul` — **confirm before the first signing** (permanent on AMO).
 - `web-ext lint`: 0 errors, 2 expected warnings (`data_collection_permissions` predates min 128).
@@ -70,10 +72,6 @@ tests/                       node:test; fakes.js (browser APIs), media-fakes.js 
 - F4 Stop & save: seekable WebM to Downloads, "Saved:" line, Show in folder, retry — built
 - F5 REC badge + elapsed timer — built
 - F6 `beforeunload` warning while recording — built
-
-## Known Bugs
-
-- Saved/Save-failed state shows a vertical scrollbar — planned (`bugs/saved-state-scrollbar.md`)
 
 ## Constraints & notes
 
