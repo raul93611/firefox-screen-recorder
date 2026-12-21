@@ -1,6 +1,6 @@
 {
   "name": "reel-screen-recorder",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Reel – a Firefox screen recorder extension. Dev scripts only; the extension has no build step.",
   "type": "module",
