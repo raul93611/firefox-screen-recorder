@@ -19,6 +19,7 @@ export function viewModel(state) {
     timerText: "",
     detailText: "",
     detailEmphasis: false,
+    detailTooltip: "",
     showFolder: false,
     showRetry: false,
     primaryMode: "start",
@@ -48,6 +49,7 @@ export function viewModel(state) {
     case "saved":
       vm.titleText = "Saved:";
       vm.detailText = state.savedFilename;
+      vm.detailTooltip = state.savedFilename; // full name behind the ellipsis
       vm.showFolder = true;
       break;
     case "savefail":
@@ -74,6 +76,7 @@ export function applyView(vm, els) {
   els.timer.textContent = vm.timerText;
   els.timer.hidden = !vm.timerText;
   els.detail.textContent = vm.detailText;
+  els.detail.title = vm.detailTooltip;
   els.detail.hidden = !vm.detailText;
   els.folder.hidden = !vm.showFolder;
   els.retry.hidden = !vm.showRetry;
