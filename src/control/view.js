@@ -74,6 +74,7 @@ export function applyView(vm, els) {
   els.timer.textContent = vm.timerText;
   els.timer.hidden = !vm.timerText;
   els.detail.textContent = vm.detailText;
+  els.detail.title = vm.phase === "saved" ? vm.detailText : ""; // full name behind the ellipsis
   els.detail.hidden = !vm.detailText;
   els.folder.hidden = !vm.showFolder;
   els.retry.hidden = !vm.showRetry;

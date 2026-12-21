@@ -91,6 +91,7 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
   line-height: 26px;
   font-weight: 700;
   letter-spacing: -0.01em;
+  align-self: stretch;
   transition: font-size var(--ease);
 }
 
@@ -126,6 +127,13 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .app[data-emphasis="true"] .detail { color: var(--ink); font-weight: 600; }
 [data-phase="error"] .detail,
 [data-phase="savefail"] .detail { word-break: normal; }
+/* One line so the Saved state fits the window; the full name is in the tooltip. */
+[data-phase="saved"] .detail {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 .link {
   padding: 0;
@@ -137,9 +145,12 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
+  letter-spacing: 0;
+  white-space: nowrap;
   cursor: pointer;
   transition: text-decoration-thickness var(--ease);
 }
+.status-title .link { margin-left: auto; }
 .link:hover { text-decoration-thickness: 2px; }
 
 .retry {

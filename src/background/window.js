@@ -4,8 +4,10 @@
 
 export const CONTROL_URL = "control/control.html";
 // Outer size: the 360×300 design plus the popup's title and address strips.
+// Height keeps a 40px margin over that: the chrome is taller than 80px on some
+// window decorations (e.g. snap Firefox on GNOME), which made the page scroll.
 export const WIDTH = 380;
-export const HEIGHT = 380;
+export const HEIGHT = 420;
 const KEY = "controlWindowId";
 
 export function createWindowOpener({ windows, session, action }) {
